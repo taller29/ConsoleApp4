@@ -1,9 +1,13 @@
-﻿using System;
+// ---------------------------------------------------------------
+// SISTEMA DE RESERVAS DE CAFETERÍA UPN
+// Autor: Absalon Vasquez
+// Fecha: 04/12/2025
+// Evaluación Final - Fundamentos de Algoritmos
+// ---------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 
 // --- Definición de Estructuras de Datos ---
 
@@ -23,19 +27,11 @@ public class Reserva
 
 public class Program
 {
-    // Las variables y funciones usadas en Main deben ser estáticas (static).
-    // Este fue el principal origen de los 41 errores.
-
     private const int MAX_TURNOS = 2;
     private const int MAX_RESERVAS_POR_TURNO = 20;
 
-    // Matriz de Reservas (Filas = Turnos, Columnas = Reservas)
     private static Reserva[,] matrizReservas = new Reserva[MAX_TURNOS, MAX_RESERVAS_POR_TURNO];
-
-    // Almacena el menú de combos
     private static List<Combo> listaCombos = new List<Combo>();
-
-    // Arreglo para llevar el control del cupo por turno
     private static int[] cupoActualPorTurno = new int[MAX_TURNOS];
 
     public static void Main(string[] args)
@@ -45,17 +41,12 @@ public class Program
         MostrarMenuPrincipal();
     }
 
-    // --- Funciones de Inicialización ---
-
-    // La función debe ser 'static' para ser llamada desde Main
     private static void InicializarDatos()
     {
-        // 1. Definir menú de combos (mínimo 3)
         listaCombos.Add(new Combo { Nombre = "Combo 1: Café + Pan", Precio = 5.50 });
         listaCombos.Add(new Combo { Nombre = "Combo 2: Jugo + Sándwich", Precio = 7.00 });
         listaCombos.Add(new Combo { Nombre = "Combo 3: Capuccino + Brownie", Precio = 9.50 });
 
-        // 2. Inicializar la matriz de reservas
         for (int t = 0; t < MAX_TURNOS; t++)
         {
             for (int r = 0; r < MAX_RESERVAS_POR_TURNO; r++)
@@ -67,8 +58,6 @@ public class Program
         cupoActualPorTurno[1] = 0;
     }
 
-    // --- Funciones de Interacción (Menú) ---
-
     private static void MostrarMenuPrincipal()
     {
         string opcion;
@@ -76,12 +65,13 @@ public class Program
         {
             Console.Clear();
             Console.WriteLine("===============================================");
-            Console.WriteLine("    ☕ SISTEMA DE RESERVAS DE CAFETERÍA UPN ☕");
+            Console.WriteLine("SISTEMA DE RESERVAS DE CAFETERÍA UPN");
+            Console.WriteLine("Autor: Absalon Vasquez");
             Console.WriteLine("===============================================");
             Console.WriteLine("1. Registrar Reserva");
             Console.WriteLine("2. Cancelar Reserva");
             Console.WriteLine("3. Listar Reservas por Turno");
-            Console.WriteLine("4. Reportes (Ingresos y Búsqueda)");
+            Console.WriteLine("4. Reportes");
             Console.WriteLine("5. Salir");
             Console.WriteLine("-----------------------------------------------");
             Console.Write("Seleccione una opción: ");
@@ -94,13 +84,14 @@ public class Program
                 case "3": ProcesoListarReservas(); break;
                 case "4": ProcesoReportes(); break;
                 case "5":
-                    Console.WriteLine("\n¡Gracias por usar el sistema! Saliendo...");
+                    Console.WriteLine("\nSaliendo del sistema...");
                     break;
                 default:
                     Console.WriteLine("\nOpción no válida. Presione Enter para continuar...");
                     Console.ReadLine();
                     break;
             }
+
         } while (opcion != "5");
     }
 
@@ -121,26 +112,24 @@ public class Program
         } while (true);
     }
 
-    // --- Requisito: Mostrar menú de combos ---
     private static void MostrarMenuCombos()
     {
         Console.WriteLine("\n--- Menú de Combos Disponibles ---");
         foreach (var combo in listaCombos)
         {
-            Console.WriteLine($"- {combo.Nombre} (Precio: {combo.Precio:C})");
+            Console.WriteLine($"- {combo.Nombre} (Precio: S/. {combo.Precio})");
         }
     }
 
-    // --- Requisito: Registrar reserva (validar cupo por turno) ---
     private static void ProcesoRegistrarReserva()
     {
         Console.Clear();
         Console.WriteLine("--- REGISTRAR RESERVA ---");
         int turno = ObtenerTurno();
 
-        if (cupoActualPorTurno[turno] >= MAX_RESERVAS_POR_TURNO) // Validar cupo
+        if (cupoActualPorTurno[turno] >= MAX_RESERVAS_POR_TURNO)
         {
-            Console.WriteLine($"\n❌ Lo sentimos, el turno {(turno == 0 ? "Mañana" : "Tarde")} ya está lleno ({MAX_RESERVAS_POR_TURNO} reservas).");
+            Console.WriteLine($"\nEl turno {(turno == 0 ? "Mañana" : "Tarde")} ya está lleno.");
             Console.Write("\nPresione Enter para volver al menú...");
             Console.ReadLine();
             return;
@@ -157,17 +146,17 @@ public class Program
 
         if (comboSeleccionado == null)
         {
-            Console.WriteLine("\n❌ Combo no encontrado. Reserva cancelada.");
+            Console.WriteLine("\nCombo no encontrado. Reserva cancelada.");
         }
         else
         {
             if (RegistrarReserva(turno, estudiante, comboSeleccionado))
             {
-                Console.WriteLine("\n✅ ¡Reserva registrada con éxito!");
+                Console.WriteLine("\nReserva registrada con éxito.");
             }
             else
             {
-                Console.WriteLine("\n⚠️ No se pudo registrar la reserva. Verifique los datos o el cupo.");
+                Console.WriteLine("\nNo se pudo registrar la reserva.");
             }
         }
         Console.Write("\nPresione Enter para volver al menú...");
@@ -180,7 +169,6 @@ public class Program
         {
             if (!matrizReservas[turno, r].EstaOcupado)
             {
-                // Encontró espacio libre
                 matrizReservas[turno, r].NombreEstudiante = estudiante;
                 matrizReservas[turno, r].NombreCombo = combo.Nombre;
                 matrizReservas[turno, r].PrecioCombo = combo.Precio;
@@ -192,22 +180,21 @@ public class Program
         return false;
     }
 
-    // --- Requisito: Cancelar reserva ---
     private static void ProcesoCancelarReserva()
     {
         Console.Clear();
         Console.WriteLine("--- CANCELAR RESERVA ---");
         int turno = ObtenerTurno();
-        Console.Write("Ingrese nombre del estudiante cuya reserva desea cancelar: ");
+        Console.Write("Ingrese nombre del estudiante: ");
         string estudiante = Console.ReadLine().Trim();
 
         if (CancelarReserva(turno, estudiante))
         {
-            Console.WriteLine($"\n✅ Reserva de {estudiante} en el turno {(turno == 0 ? "Mañana" : "Tarde")} cancelada con éxito.");
+            Console.WriteLine($"\nReserva cancelada correctamente.");
         }
         else
         {
-            Console.WriteLine("\n❌ Reserva no encontrada o nombre de estudiante incorrecto.");
+            Console.WriteLine("\nNo se encontró la reserva.");
         }
         Console.Write("\nPresione Enter para volver al menú...");
         Console.ReadLine();
@@ -220,7 +207,6 @@ public class Program
             Reserva reserva = matrizReservas[turno, r];
             if (reserva.EstaOcupado && reserva.NombreEstudiante.Equals(estudiante, StringComparison.OrdinalIgnoreCase))
             {
-                // Encontró la reserva, la "libera"
                 matrizReservas[turno, r] = new Reserva();
                 cupoActualPorTurno[turno]--;
                 return true;
@@ -229,7 +215,6 @@ public class Program
         return false;
     }
 
-    // --- Requisito: Listar reservas por turno ---
     private static void ProcesoListarReservas()
     {
         Console.Clear();
@@ -240,11 +225,10 @@ public class Program
         Console.ReadLine();
     }
 
-    // La función ListarReservasPorTurno debe ser 'static'
     public static void ListarReservasPorTurno(int turno)
     {
         string nombreTurno = turno == 0 ? "Mañana" : "Tarde";
-        Console.WriteLine($"\n📊 Reservas para el Turno: {nombreTurno} (Cupo: {cupoActualPorTurno[turno]}/{MAX_RESERVAS_POR_TURNO})");
+        Console.WriteLine($"\nReservas del Turno: {nombreTurno}");
         Console.WriteLine("------------------------------------------");
 
         bool encontrado = false;
@@ -253,18 +237,17 @@ public class Program
             Reserva reserva = matrizReservas[turno, r];
             if (reserva.EstaOcupado)
             {
-                Console.WriteLine($"Reserva #{r + 1}: Estudiante: {reserva.NombreEstudiante} | Combo: {reserva.NombreCombo} | Precio: {reserva.PrecioCombo:C}");
+                Console.WriteLine($"Reserva {r + 1}: Estudiante: {reserva.NombreEstudiante} | Combo: {reserva.NombreCombo} | Precio: S/. {reserva.PrecioCombo}");
                 encontrado = true;
             }
         }
 
         if (!encontrado)
         {
-            Console.WriteLine("No hay reservas registradas para este turno.");
+            Console.WriteLine("No hay reservas en este turno.");
         }
     }
 
-    // --- Funciones de Reportes ---
     private static void ProcesoReportes()
     {
         string opcion;
@@ -272,9 +255,9 @@ public class Program
         {
             Console.Clear();
             Console.WriteLine("--- MENÚ DE REPORTES ---");
-            Console.WriteLine("1. Calcular Ingresos por Turno y Totales");
+            Console.WriteLine("1. Calcular Ingresos");
             Console.WriteLine("2. Buscar Reserva por Nombre");
-            Console.WriteLine("3. Volver al Menú Principal");
+            Console.WriteLine("3. Volver");
             Console.Write("Seleccione una opción: ");
             opcion = Console.ReadLine();
 
@@ -294,10 +277,10 @@ public class Program
             }
             Console.Write("\nPresione Enter para continuar...");
             Console.ReadLine();
+
         } while (opcion != "3");
     }
 
-    // --- Requisito: Calcular ingresos por turno y totales ---
     private static void ProcesoCalcularIngresos()
     {
         Console.WriteLine("\n--- REPORTE DE INGRESOS ---");
@@ -306,13 +289,12 @@ public class Program
         double ingresosTarde = CalcularIngresosPorTurno(1);
         double ingresosTotales = CalcularIngresosTotales(ingresosManana, ingresosTarde);
 
-        Console.WriteLine($"\n💰 Ingresos Turno Mañana: {ingresosManana:C}");
-        Console.WriteLine($"💰 Ingresos Turno Tarde: {ingresosTarde:C}");
-        Console.WriteLine("-----------------------------");
-        Console.WriteLine($"💵 Ingresos Totales: {ingresosTotales:C}");
+        Console.WriteLine($"\nIngresos Turno Mañana: S/. {ingresosManana}");
+        Console.WriteLine($"Ingresos Turno Tarde: S/. {ingresosTarde}");
+        Console.WriteLine("--------------------------------");
+        Console.WriteLine($"Ingresos Totales: S/. {ingresosTotales}");
     }
 
-    // La función CalcularIngresosPorTurno debe ser 'static'
     public static double CalcularIngresosPorTurno(int turno)
     {
         double totalTurno = 0.0;
@@ -326,40 +308,37 @@ public class Program
         return totalTurno;
     }
 
-    // La función CalcularIngresosTotales debe ser 'static'
     public static double CalcularIngresosTotales(double manana, double tarde)
     {
         return manana + tarde;
     }
 
-    // --- Requisito: Buscar reserva por nombre del estudiante ---
     private static void ProcesoBuscarReserva()
     {
         Console.WriteLine("\n--- BUSCAR RESERVA ---");
-        Console.Write("Ingrese el nombre del estudiante a buscar: ");
+        Console.Write("Ingrese el nombre del estudiante: ");
         string estudiante = Console.ReadLine().Trim();
 
         BuscarReserva(estudiante);
     }
 
-    // La función BuscarReserva debe ser 'static'
     public static void BuscarReserva(string nombreEstudiante)
     {
         bool encontrado = false;
-        // Recorrer ambos turnos (filas)
+
         for (int t = 0; t < MAX_TURNOS; t++)
         {
             string nombreTurno = t == 0 ? "Mañana" : "Tarde";
-            // Recorrer todas las reservas (columnas)
+
             for (int r = 0; r < MAX_RESERVAS_POR_TURNO; r++)
             {
                 Reserva reserva = matrizReservas[t, r];
                 if (reserva.EstaOcupado && reserva.NombreEstudiante.Equals(nombreEstudiante, StringComparison.OrdinalIgnoreCase))
                 {
-                    Console.WriteLine($"\n🔎 ¡Reserva encontrada!");
+                    Console.WriteLine($"\nReserva encontrada:");
                     Console.WriteLine($"Turno: {nombreTurno}");
                     Console.WriteLine($"Combo: {reserva.NombreCombo}");
-                    Console.WriteLine($"Precio: {reserva.PrecioCombo:C}");
+                    Console.WriteLine($"Precio: S/. {reserva.PrecioCombo}");
                     encontrado = true;
                 }
             }
@@ -367,7 +346,7 @@ public class Program
 
         if (!encontrado)
         {
-            Console.WriteLine($"\n❌ No se encontró ninguna reserva para el estudiante '{nombreEstudiante}'.");
+            Console.WriteLine($"\nNo se encontró ninguna reserva para el estudiante '{nombreEstudiante}'.");
         }
     }
 }
